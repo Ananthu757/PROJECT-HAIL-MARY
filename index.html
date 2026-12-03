@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Adrian Tether</title>
+<style>
+html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;font-family:Impact,"Arial Black",sans-serif;color:#fff;user-select:none}
+#g{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#ff2a1a 140%);opacity:0}
+.o{text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000}
+#hud{position:fixed;right:18px;top:14px;width:250px;display:none;letter-spacing:1px}
+#dep{font-size:26px;color:#f0b52e;text-align:right;margin-bottom:6px}
+.row{font-size:13px;margin-top:5px}
+.bar{height:11px;background:#000;border:2px solid #000;outline:1px solid #888;margin-top:1px}
+.bar i{display:block;height:100%;width:0}
+#rad{position:fixed;left:18px;bottom:18px;width:92px;height:92px;border:4px solid #000;border-radius:50%;box-shadow:0 0 0 2px #ccc;display:none}
+#mis{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-size:19px;padding:0 130px;display:none}
+#sub{position:fixed;left:0;right:0;bottom:56px;text-align:center;font-size:20px;opacity:0;transition:opacity .3s;padding:0 130px}
+#sub b.g{color:#fff}#sub b.r{color:#ffb35c}
+#big{position:fixed;left:0;right:0;top:32%;text-align:center;font-size:84px;font-style:italic;display:none}
+#big small{display:block;font-size:22px;font-style:normal;color:#fff;margin-top:8px}
+#intro{position:fixed;inset:0;background:radial-gradient(circle at 50% 75%,#d0407a,#2a1048 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:20px}
+#intro h1{font-size:min(11vw,92px);margin:0;font-style:italic;color:#f0b52e;letter-spacing:2px}
+#intro p{max-width:620px;line-height:1.7;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;color:#ffe3f1}
+#intro .go{font-size:28px;color:#7dff6a;margin-top:14px}
+</style></head><body>
+<canvas id="g"></canvas><div id="fx"></div>
+<div id="hud" class="o">
+ <div id="dep">TETHER 0.0 KM</div>
+ <div class="row">HULL HEAT<div class="bar"><i id="b1" style="background:#e0342a"></i></div></div>
+ <div class="row">WINCH HEAT<div class="bar"><i id="b2" style="background:#f08a22"></i></div></div>
+ <div class="row" id="r3">SPIN-DRIVE THROTTLE<div class="bar"><i id="b3" style="background:#ff3fb0"></i></div></div>
+ <div class="row">TAUMOEBA SAMPLE<div class="bar"><i id="b4" style="background:#5dff5a"></i></div></div>
+ <div class="row" id="r5" style="display:none">N2 THRUSTERS<div class="bar"><i id="b5" style="background:#4fc3ff"></i></div></div>
+ <div class="row" id="r6" style="display:none">WINCH RELEASE<div class="bar"><i id="b6" style="background:#f0b52e"></i></div></div>
+</div>
+<canvas id="rad" width="92" height="92"></canvas>
+<div id="sub" class="o"></div><div id="mis" class="o"></div>
+<div id="big" class="o"></div>
+<div id="intro"><h1 class="o">THE ADRIAN TETHER</h1>
+<p>Hover over Adrian's pink-green cloud deck, drop the Xenonite chain, and scoop Taumoeba. When the drag hits, suit up with Grace, step out onto the hull, and free the winch before the ship burns. Rocky has your back.<br><br>
+W/S throttle &nbsp; A/D thrust &nbsp; Q/E winch out/in &nbsp; F go EVA<br>EVA: WASD thrusters &nbsp; Space grab anchor &nbsp; hold E at the winch<br>M mute &nbsp; R restart</p>
+<div class="go o">CLICK TO START</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),SC=3,N=30;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cam=new THREE.PerspectiveCamera(50,1,.5,700);
+const R=new THREE.WebGLRenderer({canvas:$('g')});R.setPixelRatio(1);
+const S=new THREE.Scene();S.fog=new THREE.Fog(0xe0668a,70,330);
+function rs(){R.setSize(Math.ceil(innerWidth/SC),Math.ceil(innerHeight/SC),false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+{const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+[[0,'#1a0b2e'],[.5,'#7a2a78'],[.78,'#ff7f6a'],[1,'#ffc46b']].forEach(a=>g.addColorStop(a[0],a[1]));x.fillStyle=g;x.fillRect(0,0,2,256);S.background=new THREE.CanvasTexture(c)}
+S.add(new THREE.AmbientLight(0xffb0c8,.8));
+const sun=new THREE.DirectionalLight(0xffd29a,.9);sun.position.set(-20,30,40);S.add(sun);
+const pl=new THREE.PointLight(0xff2aa0,0,45);S.add(pl),cl=new THREE.PointLight(0x40ff60,0,30);S.add(cl);
+const dc=document.createElement('canvas');dc.width=dc.height=32;
+{const x=dc.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.4,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)}
+const dot=new THREE.CanvasTexture(dc);
+const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o||{}));
+const B=(m,w,h,d,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const BM=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false},o||{}));
+
+/* ---------- cloud deck ---------- */
+const layers=[[0,.5],[-12,.45],[-26,.6],[-42,1]].map(([y,o],l)=>{
+ const g=new THREE.PlaneGeometry(420,260,38,24);g.rotateX(-Math.PI/2);const n=g.attributes.position.count;
+ g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
+ const bx=[],bz=[];for(let i=0;i<n;i++){bx.push(g.attributes.position.getX(i));bz.push(g.attributes.position.getZ(i))}
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:o<1,opacity:o,depthWrite:false}));
+ m.position.set(0,y,-90);S.add(m);return{g,l,bx,bz}});
+let flash=0;
+function clouds(t){layers.forEach(L=>{const p=L.g.attributes.position,c=L.g.attributes.color,lf=(1+flash*1.4)*(1-L.l*.1);
+ for(let i=0;i<p.count;i++){const x=L.bx[i],z=L.bz[i],n=Math.sin(x*.045+t*.25+L.l*1.7)+Math.sin(z*.06-t*.18+L.l)+1.3*Math.sin((x+z)*.03+t*.1);
+ p.setY(i,n*1.3);const k=.5+.5*Math.sin(n*1.3+L.l);c.setXYZ(i,(.22+.78*k)*lf,(.9-.4*k)*lf,(.38+.2*k)*lf)}
+ p.needsUpdate=c.needsUpdate=true})}
+
+/* ---------- ship ---------- */
+const ship=new THREE.Group();S.add(ship);
+const hullM=M(0xb9b4ae);
+const hull=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,8,8),hullM);hull.rotation.z=Math.PI/2;ship.add(hull);
+const nose=new THREE.Mesh(new THREE.ConeGeometry(1.7,2.2,8),M(0x8c8780));nose.rotation.z=-Math.PI/2;nose.position.x=5;ship.add(nose);
+for(let i=0;i<7;i++)B(M(0x6f6a64),1.2+Math.random(),.12,.9,-3.4+i*1.15,1.55-(i%3)*.5,1.05+(i%2)*.1,ship).rotation.z=(Math.random()-.5)*.3;
+B(M(0x233a82),3.2,3.2,.12,-2.4,3,0,ship);B(M(0x6f6a64),.2,2,.2,-2.4,1.8,0,ship);
+B(M(0x555a63),1.8,1,1.6,0,-2.1,0,ship);B(M(0xf0c020),1.9,.18,1.7,0,-1.75,0,ship);
+const plumes=[-2.6,2.3].map(x=>{const n=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,1,8),M(0x4a4650));n.position.set(x,-1.9,0);ship.add(n);
+ const p=new THREE.Mesh(new THREE.ConeGeometry(.9,4,8),BM(0xff2a9a,{opacity:.7}));p.rotation.x=Math.PI;ship.add(p);
+ const q=new THREE.Mesh(new THREE.ConeGeometry(.4,3,6),BM(0xffd0f0,{opacity:.8}));q.rotation.x=Math.PI;ship.add(q);return{x,p,q}});
+const canopy=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6),M(0x9be8ff,{transparent:true,opacity:.28,depthWrite:false}));canopy.position.set(3.2,.8,0);ship.add(canopy);
+const pod=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),M(0xffb86b,{transparent:true,opacity:.2,depthWrite:false}));pod.position.set(-4.7,.3,0);ship.add(pod);
+
+/* ---------- Grace & Rocky ---------- */
+function mkGrace(){const g=new THREE.Group(),w=M(0xf1efe8);
+ B(w,.9,1.2,.6,0,0,0,g);B(M(0x8e9096),.7,1,.35,0,.05,-.45,g);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),w);h.position.y=.95;g.add(h);
+ const v=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),M(0xd9a441,{emissive:0x6b4a10}));v.position.set(0,.97,.28);v.scale.z=.6;g.add(v);
+ B(w,.3,.9,.35,-.6,.1,0,g);B(w,.3,.9,.35,.6,.1,0,g);B(w,.35,1,.4,-.22,-1,0,g);B(w,.35,1,.4,.22,-1,0,g);
+ B(M(0xc0262d),.25,.18,.05,.3,.3,.32,g);B(M(0x3558c8),.25,.1,.05,.3,.45,.32,g);return g}
+function mkRocky(){const g=new THREE.Group(),m=M(0x7a6652),d=M(0x4e3f31);
+ const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,0),m);c.scale.set(1.4,.85,1);g.add(c);
+ for(let i=0;i<3;i++)B(d,.5,.35,.6,-.7+i*.7,.8,0,g);
+ g.legs=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3,l=new THREE.Group();l.position.set(Math.cos(a)*1.3,-.4,Math.sin(a)*.9);
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(.14,.24,1.6,5),d);s.position.y=-.7;l.add(s);l.base=-Math.cos(a)*.6;l.rotation.z=l.base;g.add(l);g.legs.push(l)}
+ g.add(new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),BM(0xffb86b,{opacity:.12})));return g}
+const grace=mkGrace(),rocky=mkRocky();
+
+/* ---------- chain & canister ---------- */
+const links=[];for(let i=0;i<N-1;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.32,1,.32),new THREE.MeshBasicMaterial({color:0x8a90a0}));S.add(m);links.push(m)}
+const canM=M(0x2a8a40,{emissive:0x28ff60,emissiveIntensity:.2});
+const can=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,2.4,8),canM);S.add(can);
+
+/* ---------- particles ---------- */
+function pts(n,col,sz){const g=new THREE.BufferGeometry(),a=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ const p=new THREE.Points(g,new THREE.PointsMaterial({size:sz,color:col,map:dot,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));p.frustumCulled=false;S.add(p);return{a,v:new Float32Array(n*3),n}}
+const PA=pts(260,0xff3da8,1.5),PT=pts(240,0x6bff5a,1.2);
+const rnd=()=>Math.random()-.5;
+const spA=i=>{PA.a[i*3]=px[0]+rnd()*90;PA.a[i*3+1]=py[0]+rnd()*40-6;PA.a[i*3+2]=-25+Math.random()*40;PA.v.fill(0,i*3,i*3+3)};
+const spT=i=>{PT.a[i*3]=px[0]+rnd()*90;PT.a[i*3+1]=-2-Math.random()*38;PT.a[i*3+2]=-14+Math.random()*24;PT.v.fill(0,i*3,i*3+3)};
+
+/* ---------- state ---------- */
+const px=[],py=[],ox=[],oy=[],im=[];let G={};
+const keys={},AR={W:'ArrowUp',A:'ArrowLeft',S:'ArrowDown',D:'ArrowRight'},K=a=>(keys['Key'+a]||keys[AR[a]])?1:0;
+let started=false;
+const ANCH=[[-3,2],[0,2.1],[3,2],[-3.3,-1.3],[3.3,-1.3],[0,-3.2]];
+function reset(){
+ G={ph:1,t:0,fill:0,heat:0,wh:0,thr:.7,L:10,jam:0,jamT:0,eva:0,n2:100,gx:3,gy:2,vx:0,vy:0,wp:0,over:0,whip:0,hit:0,anch:[0,0,0,0,0],near:0,Fd:0,gust:0,taut:0,hb:0,said:{}};
+ for(let i=0;i<N;i++){px[i]=0;py[i]=27.4-i*.34;ox[i]=px[i];oy[i]=py[i];im[i]=i?1:.015}im[N-1]=.2;
+ for(let i=0;i<PA.n;i++)spA(i);for(let i=0;i<PT.n;i++)spT(i);
+ ship.add(grace);ship.add(rocky);grace.position.set(3.2,.75,0);grace.scale.setScalar(.38);grace.rotation.set(0,0,0);
+ rocky.position.set(-4.7,.3,0);rocky.scale.setScalar(.5);rocky.rotation.set(0,0,0);
+ $('big').style.display='none';$('r3').style.display='';$('r5').style.display=$('r6').style.display='none';
+ if(started)seq([[400,'Grace','Okay. Hover steady, drop the canister, scoop Taumoeba. Easy.'],[4200,'Rocky','Good plan, Grace! Tether is long. Question: you are scared?']])}
+let cp=new THREE.Vector3(0,20,80),lt=new THREE.Vector3(0,10,0);
+
+/* ---------- subtitles ---------- */
+let sayT;
+function say(w,t,ms){const s=$('sub');s.innerHTML='<b class='+(w=='Rocky'?'r':'g')+'>'+w+':</b> '+t;s.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>s.style.opacity=0,ms||3800);w=='Rocky'?rockyVoice():blip()}
+function seq(a){a.forEach(([d,w,t])=>setTimeout(()=>{if(!G.over)say(w,t)},d))}
+function once(k,fn){if(!G.said[k]){G.said[k]=1;fn()}}
+
+/* ---------- audio ---------- */
+let AC,mst,DLY,rum,gro,pf,bg,pads=[],step=0;
+const CH=[[146.8,174.6,220],[116.5,146.8,174.6],[98,116.5,146.8],[110,138.6,164.8]];
+function tn(ty,f,t,d,v,wet,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(mst);if(wet)g.connect(DLY);o.start(t);o.stop(t+d+.05)}
+function rockyVoice(){if(!AC)return;const t=AC.currentTime,b=[330,392,440,523][Math.random()*4|0];
+ for(let i=0;i<5;i++){const f=b*[1,1.25,1.5,2,1.68][Math.random()*5|0];tn(i%2?'triangle':'sine',f,t+i*.11,.17,.09,1,f*(1+Math.random()*.4))}}
+function blip(){if(AC)tn('square',300,AC.currentTime,.07,.025,0)}
+function beat(){if(!AC)return;const t=AC.currentTime;tn('sine',62,t,.2,.7,0,38);tn('sine',55,t+.17,.18,.5,0,34)}
+function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
+ mst=AC.createGain();mst.gain.value=.7;mst.connect(AC.destination);
+ DLY=AC.createDelay(1);DLY.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.45,lp=AC.createBiquadFilter();lp.frequency.value=1800;DLY.connect(lp);lp.connect(fb);fb.connect(DLY);lp.connect(mst);
+ pf=AC.createBiquadFilter();pf.frequency.value=700;const pg=AC.createGain();pg.gain.value=.07;pf.connect(pg);pg.connect(mst);pg.connect(DLY);
+ pads=[0,1,2,3].map(i=>{const o=AC.createOscillator();o.type='sawtooth';o.detune.value=(i-1.5)*9;o.frequency.value=146.8;o.connect(pf);o.start();return o});
+ const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.08;lg.gain.value=300;lf.connect(lg);lg.connect(pf.frequency);lf.start();
+ const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const ns=()=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;s.start();return s};
+ rum=AC.createGain();rum.gain.value=0;let f=AC.createBiquadFilter();f.frequency.value=130;ns().connect(f);f.connect(rum);rum.connect(mst);
+ const so=AC.createOscillator();so.frequency.value=46;so.connect(rum);so.start();
+ gro=AC.createGain();gro.gain.value=0;const go=AC.createOscillator();go.type='sawtooth';go.frequency.value=60;f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=240;f.Q.value=6;go.connect(f);f.connect(gro);gro.connect(mst);go.start();
+ bg=AC.createGain();bg.gain.value=0;f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1000;f.Q.value=.7;ns().connect(f);f.connect(bg);bg.connect(mst);
+ setInterval(music,250)}
+function music(){if(!AC||!started)return;const t=AC.currentTime,ci=(step>>5)%4,ch=CH[ci],mood=clamp(G.heat/100+(G.ph>1?.4:0),0,1);
+ if(step%32==0){[0,1,2].forEach(i=>pads[i].frequency.setTargetAtTime(ch[i],t,1.2));pads[3].frequency.setTargetAtTime(ch[0]/2,t,1.2)}
+ const sc=[1,1.2,1.335,1.5,1.78,2,2.4],ix=[0,2,4,3,5,4,2,1][step%8];
+ if(Math.random()<.8)tn('triangle',ch[0]*2*sc[ix],t,.5,.05+.05*mood,1);
+ if(G.ph>1&&step%2==0)tn('square',ch[0]/2,t,.22,.05,0);
+ if(step%16==8)tn('sine',ch[2]*4*sc[3],t,1.2,.03,1);step++}
+
+/* ---------- game events ---------- */
+function crisis(){G.ph=2;G.jam=1;flash=1;
+ seq([[0,'Grace','Drag is spiking! The winch is jammed!'],[3600,'Rocky','Bad bad bad. Grace, press F. Go outside. I help.']])}
+function startEva(){G.eva=1;G.ph=3;G.ex=px[0];G.ey=py[0];const v=new THREE.Vector3();
+ [grace,rocky].forEach(o=>{o.getWorldPosition(v);S.add(o);o.position.copy(v);o.rotation.set(0,0,0)});
+ G.gx=grace.position.x-ship.position.x;G.gy=grace.position.y-ship.position.y;G.vx=G.vy=0;
+ $('r3').style.display='none';$('r5').style.display=$('r6').style.display='';
+ seq([[0,'Grace','Stepping out. Breathe, Ryland. Breathe.'],[3600,'Rocky','I am with you, friend Grace. Winch is under hull. Watch the whip.']])}
+function grab(){if(!G.eva||G.over)return;for(let i=0;i<6;i++){const a=ANCH[i];if(Math.hypot(G.gx-a[0],G.gy-a[1])<1.9){G.vx=G.vy=0;G.gx=a[0];G.gy=a[1];
+ if(i<5&&!G.anch[i]){G.anch[i]=1;G.n2=Math.min(100,G.n2+22)}return}}}
+function end(win){G.over=win?1:2;const b=$('big');b.style.display='block';
+ b.innerHTML=win?'<span style="color:#f0b52e">MISSION PASSED!</span><small>Sample secured. Respect +. Press R to play again.</small>':'<span style="color:#9a1c1c">BURNED UP</span><small>The hull gave out. Press R to retry.</small>';
+ if(win){seq([[100,'Rocky','Amaze amaze amaze! Fist my bump!'],[3500,'Grace','Winch is free. Taumoeba is ours.']]);G.over=1}else{say('Rocky','Grace? Grace?',5000)}
+ G.over=win?1:2}
+
+/* ---------- physics ---------- */
+function phys(dt){
+ G.t++;const t=G.t/60,depth=Math.max(0,-py[N-1]),rl=G.L/(N-1);
+ const dd=Math.hypot(px[N-1]-px[0],py[N-1]-py[0]),taut=clamp((dd/G.L-.9)*10,0,1);G.taut=taut;
+ const Fd=depth*.05*(.3+G.fill*4)*taut+(G.ph>=2?7*taut:0);G.Fd=Fd;
+ const gust=5*Math.max(0,Math.sin(t*.5)*Math.sin(t*1.3+1));G.gust=gust;
+ const wind=3*Math.sin(t*.21)+1.5*Math.sin(t*.7);
+ if(!G.eva){if(K('W'))G.thr=Math.min(1,G.thr+.5*dt);if(K('S'))G.thr=Math.max(0,G.thr-.5*dt)}
+ for(let i=0;i<N;i++){let ax=0,ay=-9,d=.996;
+  if(i==0){if(!G.eva){ax=(K('D')-K('A'))*16+wind*.5;ay=-9+G.thr*18-gust-Fd}d=.985}
+  else if(py[i]<0){ax=wind*(1+(i==N-1)*2);d=.93}
+  const vx=(px[i]-ox[i])*d,vy=(py[i]-oy[i])*d;ox[i]=px[i];oy[i]=py[i];px[i]+=vx+ax*dt*dt;py[i]+=vy+ay*dt*dt}
+ if(G.eva){G.evT=(G.evT||0)+dt;G.ey-=(1.1+.05*G.evT)*dt;px[0]=ox[0]=G.ex;py[0]=oy[0]=G.ey}
+ for(let it=0;it<30;it++){for(let i=0;i<N-1;i++){const dx=px[i+1]-px[i],dy=py[i+1]-py[i],d=Math.hypot(dx,dy)||1e-4;
+  if(d>rl){const w=im[i]+im[i+1],c=(d-rl)/d/w;px[i]+=dx*c*im[i];py[i]+=dy*c*im[i];px[i+1]-=dx*c*im[i+1];py[i+1]-=dy*c*im[i+1]}}
+  if(G.eva){px[0]=G.ex;py[0]=G.ey}}
+ if(py[0]>44){py[0]=44;oy[0]=44}px[0]=clamp(px[0],-70,70);
+ const sy=py[0]+2.6;
+ G.heat=clamp(G.heat+dt*((22-sy)*.9-3+(G.thr>.85&&!G.eva?4:0)+(G.eva?2.2:0)),0,100);
+ if(!G.eva){
+  if(!G.jam){if(K('Q')){G.L=Math.min(62,G.L+7*dt);G.wh+=4*dt}else if(K('E')){G.L=Math.max(7,G.L-5*dt);G.wh+=dt*(12+Fd*3)}else G.wh-=14*dt}else G.wh-=8*dt;
+  G.wh=clamp(G.wh,0,100);
+  if(G.wh>=100&&!G.jam&&G.ph==1){G.jam=1;G.jamT=6;say('Grace','Winch overheated, letting it cool.',2500)}
+  if(G.jam&&G.ph==1){G.jamT-=dt;if(G.jamT<=0){G.jam=0;G.wh=20}}}
+ if(depth>6&&Math.abs(px[N-1])<30&&G.ph==1){G.fill=Math.min(1,G.fill+dt*(.012+.0065*G.near));once('dip',()=>say('Grace','Taumoeba incoming. Come to mama.'))}
+ else if(G.ph>=2)G.fill=Math.min(1,G.fill+dt*.01);
+ if(G.fill>=.6&&G.ph==1)crisis();
+ if(G.gust>3.5)once('gust'+(t/12|0),()=>say('Grace','Downdraft! Throttle up!',2200));
+ if(G.eva){
+  const ax=K('D')-K('A'),ay=K('W')-K('S');
+  if((ax||ay)&&G.n2>0){G.vx+=ax*7*dt;G.vy+=ay*7*dt;G.n2=Math.max(0,G.n2-7*dt)}
+  G.gx+=G.vx*dt;G.gy+=G.vy*dt;const r=Math.hypot(G.gx,G.gy);if(r>13){G.gx*=13/r;G.gy*=13/r;G.vx*=-.4;G.vy*=-.4}
+  G.whip+=2.2*dt;G.hit=Math.max(0,G.hit-dt);
+  const wx=Math.cos(G.whip)*3.2,wy=-2.6+Math.sin(G.whip)*3.2,hd=Math.hypot(G.gx-wx,G.gy-wy);
+  if(hd<1.2&&G.hit<=0){G.hit=1;const d=hd||1;G.vx=(G.gx-wx)/d*7;G.vy=(G.gy-wy)/d*7;G.n2=Math.max(0,G.n2-12);say('Grace','Ow! The chain whipped me!',2200)}
+  const near=Math.hypot(G.gx,G.gy+3.2)<2;
+  if(near&&K('E')){G.wp+=dt*.4;once('hold',()=>say('Rocky','Hold, Grace. Hold. I am pushing with my mind.',3000))}else G.wp=Math.max(0,G.wp-.3*dt);
+  if(G.wp>=1){G.jam=0;G.L=Math.max(7,G.L-10);end(true)}}
+ if(G.heat>=100&&!G.over)end(false)}
+
+/* ---------- radar ---------- */
+const rx=$('rad').getContext('2d');
+function radar(){rx.clearRect(0,0,92,92);rx.save();rx.beginPath();rx.arc(46,46,44,0,7);rx.clip();rx.fillStyle='#10301c';rx.fillRect(0,0,92,92);
+ const s=.75,cy=46+py[0]*s;rx.fillStyle='#a4357a';rx.fillRect(0,cy,92,92);rx.strokeStyle='#7dff6a55';rx.beginPath();rx.moveTo(46,0);rx.lineTo(46,92);rx.moveTo(0,46);rx.lineTo(92,46);rx.stroke();
+ const cx=46+(px[N-1]-px[0])*s,cy2=46+(py[0]-py[N-1])*s;rx.strokeStyle='#ff6fc8';rx.beginPath();rx.moveTo(46,46);rx.lineTo(cx,cy2);rx.stroke();
+ rx.fillStyle='#6bff5a';rx.fillRect(cx-3,cy2-3,6,6);rx.fillStyle='#fff';rx.fillRect(43,43,6,6);rx.restore()}
+
+/* ---------- render ---------- */
+const wv=new THREE.Vector3();let tm=0;
+function render(dt){
+ tm+=dt;const t=tm,sy=py[0]+2.6,thr=G.eva?.95:G.thr,depth=Math.max(0,-py[N-1]);
+ if(Math.random()<.004)flash=1;flash*=.9;
+ clouds(t);
+ ship.position.set(px[0],sy,0);
+ ship.rotation.z=G.eva?ship.rotation.z*.95:clamp(-(px[0]-ox[0])*.9,-.3,.3);
+ hullM.emissive.setRGB(G.heat/100*.8,G.heat/100*.25,.05*G.heat/100);
+ const fl=.85+Math.random()*.3;
+ plumes.forEach(p=>{const s=(.2+thr*1.2)*fl;p.p.scale.set(1,s,1);p.p.position.set(p.x,-2.6-2*s,0);p.q.scale.set(1,s,1);p.q.position.set(p.x,-2.6-1.5*s,0)});
+ pl.position.set(px[0],sy-4,6);pl.intensity=thr*1.6;
+ canM.emissiveIntensity=.2+G.fill*1.2;can.position.set(px[N-1],py[N-1]-1.2,0);cl.position.set(px[N-1],py[N-1],5);cl.intensity=.5+G.fill*2+flash;
+ for(let i=0;i<N-1;i++){const m=links[i],dx=px[i+1]-px[i],dy=py[i+1]-py[i],d=Math.hypot(dx,dy)||.01,my=(py[i]+py[i+1])/2;
+  m.position.set((px[i]+px[i+1])/2,my,0);m.scale.y=d;m.rotation.z=Math.atan2(dy,dx)-Math.PI/2;
+  const g=clamp(clamp(-my/18,0,1)*(.2+G.fill*1.3+(G.ph>1?.4:0)),0,1);m.material.color.setRGB(.55+.45*g,.58-.13*g,.65-.53*g)}
+ /* particles: astrophage pulled to drive, taumoeba pulled to canister */
+ G.near=0;const a=PA.a,v=PA.v;
+ for(let i=0;i<PA.n;i++){const j=i*3,dx=px[0]-a[j],dy=sy-3-a[j+1],dz=-a[j+2],d=Math.hypot(dx,dy,dz)+.01;
+  if(d<30&&thr>.05){const f=thr*30/(d+3);v[j]+=dx/d*f*dt;v[j+1]+=dy/d*f*dt;v[j+2]+=dz/d*f*dt}else{v[j]+=Math.sin(t+i)*.3*dt;v[j+1]+=Math.cos(t*.7+i)*.3*dt}
+  v[j]*=.97;v[j+1]*=.97;v[j+2]*=.97;a[j]+=v[j]*dt*3;a[j+1]+=v[j+1]*dt*3;a[j+2]+=v[j+2]*dt*3;if(d<1.5)spA(i)}
+ const b=PT.a,w=PT.v,cx=px[N-1],cy=py[N-1];
+ for(let i=0;i<PT.n;i++){const j=i*3,dx=cx-b[j],dy=cy-b[j+1],dz=-b[j+2],d=Math.hypot(dx,dy,dz)+.01;
+  w[j]+=Math.sin(t*.8+b[j+2])*.5*dt;w[j+1]+=Math.cos(t*.6+b[j])*.4*dt;
+  if(d<8){const f=7/(d+1);w[j]+=dx/d*f*dt;w[j+1]+=dy/d*f*dt;w[j+2]+=dz/d*f*dt;G.near++}
+  w[j]*=.96;w[j+1]*=.96;w[j+2]*=.96;b[j]+=w[j]*dt*3;b[j+1]+=w[j+1]*dt*3;b[j+2]+=w[j+2]*dt*3;
+  if(d<1.2||Math.abs(b[j]-px[0])>55||b[j+1]>0)spT(i)}
+ PA.a.length&&(S.children.forEach(c=>{if(c.isPoints)c.geometry.attributes.position.needsUpdate=true}));
+ /* characters */
+ if(G.eva){grace.position.set(px[0]+G.gx,sy+G.gy,2.4);grace.scale.setScalar(grace.scale.x+(1-grace.scale.x)*.1);grace.rotation.z=clamp(-G.vx*.05,-.5,.5);
+  wv.set(grace.position.x-3,grace.position.y+1.6+Math.sin(t*2)*.2,3);rocky.position.lerp(wv,.04);rocky.scale.setScalar(rocky.scale.x+(.9-rocky.scale.x)*.05)}
+ rocky.legs.forEach((l,i)=>l.rotation.z=l.base+Math.sin(t*(G.eva?6:3)+i*1.3)*.3);
+ if(!G.eva)grace.rotation.y=Math.sin(t*.6)*.4;
+ /* camera */
+ const tp=G.eva?new THREE.Vector3(px[0],sy+1,22):new THREE.Vector3(px[0]*.9,sy-5,80),tl=G.eva?new THREE.Vector3(px[0],sy,0):new THREE.Vector3(px[0],sy-17,0);
+ cp.lerp(tp,.05);lt.lerp(tl,.05);const sh=(G.heat>70||G.ph==2)?(G.heat/100+(G.ph==2?.4:0))*.35:0;
+ cam.position.set(cp.x+rnd()*sh,cp.y+rnd()*sh,cp.z);cam.lookAt(lt);
+ R.render(S,cam);
+ /* HUD */
+ $('b1').style.width=G.heat+'%';$('b2').style.width=G.wh+'%';$('b3').style.width=G.thr*100+'%';$('b4').style.width=G.fill*100+'%';$('b5').style.width=G.n2+'%';$('b6').style.width=G.wp*100+'%';
+ $('dep').textContent='TETHER '+(G.L*.161).toFixed(1)+' KM';
+ $('fx').style.opacity=clamp((G.heat-40)/60,0,.9)*(.8+.2*Math.sin(t*10));
+ $('g').style.filter=G.heat>75?'saturate(1.4) hue-rotate(-8deg)':'saturate(1.15) contrast(1.05)';
+ let mis='Lower the canister into the cloud deck (Q) and scoop Taumoeba. Keep the hull cool: W/S throttle.';
+ if(Math.abs(px[N-1])>=30&&depth>6)mis='Out of the sampling zone! Thrust back toward the centre.';
+ else if(G.jam&&G.ph==1)mis='Winch overheated. Wait for it to cool.';
+ else if(G.ph==2)mis='The winch is jammed. Press F to go EVA.';
+ else if(G.ph==3)mis='Reach the winch under the hull. Hold E there. Space grabs an anchor and refills N2.';
+ $('mis').textContent=mis;
+ if(G.eva&&!G.over){G.hb-=dt;if(G.hb<=0){beat();G.hb=60/(70+G.heat)}}
+ if(AC){const c=AC.currentTime;rum.gain.setTargetAtTime(thr*.35*(G.eva?.6:1),c,.1);gro.gain.setTargetAtTime(G.taut*(.04+G.fill*.2+(G.ph>1?.12:0)),c,.2);
+  pf.frequency.setTargetAtTime(500+clamp(G.heat/100+(G.ph>1?.4:0),0,1)*1500,c,.5);
+  bg.gain.setTargetAtTime(G.eva?.1*(.5+.5*Math.sin(t*1.8)):0,c,.1)}
+}
+/* ---------- loop ---------- */
+let acc=0,last=0;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
+ if(started&&!G.over){acc+=dt;while(acc>=1/60){phys(1/60);acc-=1/60}}
+ render(dt);if(started)radar()}
+addEventListener('keydown',e=>{keys[e.code]=1;if(!started)return;
+ if(e.code=='KeyF'&&G.ph==2&&!G.eva)startEva();
+ if(e.code=='KeyR'){reset()}
+ if(e.code=='KeyM'&&mst)mst.gain.value=mst.gain.value?0:.7;
+ if(e.code=='Space')grab();
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=0);
+$('intro').addEventListener('click',()=>{$('intro').style.display='none';['hud','rad','mis'].forEach(i=>$(i).style.display='block');audio();if(AC.state=='suspended')AC.resume();started=true;reset()});
+reset();requestAnimationFrame(loop);
+</script></body></html>
