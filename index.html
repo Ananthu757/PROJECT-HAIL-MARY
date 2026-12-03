@@ -1,142 +1,67 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Adrian Tether</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Fishing at Adrian</title>
 <style>
-html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;font-family:Impact,"Arial Black",sans-serif;color:#fff;user-select:none}
-#g{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#ff2a1a 140%);opacity:0}
-.o{text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000}
-#hud{position:fixed;right:18px;top:14px;width:250px;display:none;letter-spacing:1px}
-#dep{font-size:26px;color:#f0b52e;text-align:right;margin-bottom:6px}
-.row{font-size:13px;margin-top:5px}
-.bar{height:11px;background:#000;border:2px solid #000;outline:1px solid #888;margin-top:1px}
-.bar i{display:block;height:100%;width:0}
-#rad{position:fixed;left:18px;bottom:18px;width:92px;height:92px;border:4px solid #000;border-radius:50%;box-shadow:0 0 0 2px #ccc;display:none}
-#mis{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-size:19px;padding:0 130px;display:none}
-#sub{position:fixed;left:0;right:0;bottom:56px;text-align:center;font-size:20px;opacity:0;transition:opacity .3s;padding:0 130px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#120a22;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain}
+.t{text-shadow:0 1px 3px #000,0 0 6px #000a}
+#mis{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:clamp(11px,2.4vw,15px);font-weight:600;padding:0 120px;pointer-events:none}
+#sub{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:clamp(12px,2.6vw,17px);font-weight:600;padding:0 210px;opacity:0;transition:opacity .3s;pointer-events:none}
 #sub b.g{color:#fff}#sub b.r{color:#ffb35c}
-#big{position:fixed;left:0;right:0;top:32%;text-align:center;font-size:84px;font-style:italic;display:none}
-#big small{display:block;font-size:22px;font-style:normal;color:#fff;margin-top:8px}
-#intro{position:fixed;inset:0;background:radial-gradient(circle at 50% 75%,#d0407a,#2a1048 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:20px}
-#intro h1{font-size:min(11vw,92px);margin:0;font-style:italic;color:#f0b52e;letter-spacing:2px}
-#intro p{max-width:620px;line-height:1.7;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;color:#ffe3f1}
-#intro .go{font-size:28px;color:#7dff6a;margin-top:14px}
+#big{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0008;text-align:center}
+#big h2{font-size:clamp(30px,8vw,64px);margin:0;letter-spacing:1px}
+#big p{margin:8px 0 0;font-size:clamp(13px,2.6vw,18px)}
+.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;z-index:5}
+#L{left:max(14px,env(safe-area-inset-left));grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px)}
+#Rt{right:max(14px,env(safe-area-inset-right));grid-template-columns:repeat(2,64px);bottom:max(22px,env(safe-area-inset-bottom))}
+.pad b{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#ffffff26;border:2px solid #ffffff66;font-size:18px;font-weight:700;touch-action:none;backdrop-filter:blur(2px)}
+.pad b:active{background:#ff4fa3aa}
+#L b{border-radius:14px}
+#b3{grid-column:1/3;border-radius:30px!important;background:#6bff5a44!important;display:none!important}
+#intro,#rot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:20}
+#intro{background:radial-gradient(circle at 50% 100%,#e0508a,#2a1048 75%);overflow:auto}
+#intro h1{font-size:clamp(26px,6vw,50px);margin:0 0 6px}
+#intro p{max-width:700px;line-height:1.5;font-size:clamp(12px,2.2vw,15px);margin:4px 0;color:#ffe7f3}
+#go{margin-top:10px;font-size:22px;font-weight:800;color:#6bff5a;border:2px solid #6bff5a;border-radius:30px;padding:8px 28px}
+#rot{display:none;background:#120a22;font-size:20px;z-index:30}
+@media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
-<canvas id="g"></canvas><div id="fx"></div>
-<div id="hud" class="o">
- <div id="dep">TETHER 0.0 KM</div>
- <div class="row">HULL HEAT<div class="bar"><i id="b1" style="background:#e0342a"></i></div></div>
- <div class="row">WINCH HEAT<div class="bar"><i id="b2" style="background:#f08a22"></i></div></div>
- <div class="row" id="r3">SPIN-DRIVE THROTTLE<div class="bar"><i id="b3" style="background:#ff3fb0"></i></div></div>
- <div class="row">TAUMOEBA SAMPLE<div class="bar"><i id="b4" style="background:#5dff5a"></i></div></div>
- <div class="row" id="r5" style="display:none">N2 THRUSTERS<div class="bar"><i id="b5" style="background:#4fc3ff"></i></div></div>
- <div class="row" id="r6" style="display:none">WINCH RELEASE<div class="bar"><i id="b6" style="background:#f0b52e"></i></div></div>
-</div>
-<canvas id="rad" width="92" height="92"></canvas>
-<div id="sub" class="o"></div><div id="mis" class="o"></div>
-<div id="big" class="o"></div>
-<div id="intro"><h1 class="o">THE ADRIAN TETHER</h1>
-<p>Hover over Adrian's pink-green cloud deck, drop the Xenonite chain, and scoop Taumoeba. When the drag hits, suit up with Grace, step out onto the hull, and free the winch before the ship burns. Rocky has your back.<br><br>
-W/S throttle &nbsp; A/D thrust &nbsp; Q/E winch out/in &nbsp; F go EVA<br>EVA: WASD thrusters &nbsp; Space grab anchor &nbsp; hold E at the winch<br>M mute &nbsp; R restart</p>
-<div class="go o">CLICK TO START</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<canvas id="c" width="960" height="540"></canvas>
+<div id="mis" class="t"></div><div id="sub" class="t"></div>
+<div class="pad" id="L"><span></span><b data-k="KeyW">▲</b><span></span><b data-k="KeyA">◀</b><span></span><b data-k="KeyD">▶</b><span></span><b data-k="KeyS">▼</b><span></span></div>
+<div class="pad" id="Rt"><b data-k="KeyQ" id="b1">OUT</b><b data-k="KeyE" id="b2">IN</b><b data-k="Space" id="b3">EVA</b></div>
+<div id="big"><h2 id="bh"></h2><p id="bp"></p></div>
+<div id="intro"><h1>Fishing at Adrian</h1>
+<p>Grace and Rocky need Taumoeba from Adrian's atmosphere. Hold the Hail Mary steady on its spin drive, lower the 10 km xenonite chain into the clouds, and fill the canister. When the drag spikes and the winch jams, step outside and free it before the hull burns.</p>
+<p><b>◀ ▶</b> thrust sideways &nbsp; <b>▲ ▼</b> spin-drive throttle &nbsp; <b>OUT / IN</b> winch<br><b>EVA:</b> pad moves Grace, <b>GRAB</b> holds an anchor and refills nitrogen, hold <b>HOLD</b> at the winch to free it.<br>Keyboard: WASD/arrows, Q, E, Space, R restart, M mute.</p>
+<div id="go">TAP TO START</div></div>
+<div id="rot">Rotate your phone to landscape</div>
 <script>
-const $=id=>document.getElementById(id),SC=3,N=30;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const cam=new THREE.PerspectiveCamera(50,1,.5,700);
-const R=new THREE.WebGLRenderer({canvas:$('g')});R.setPixelRatio(1);
-const S=new THREE.Scene();S.fog=new THREE.Fog(0xe0668a,70,330);
-function rs(){R.setSize(Math.ceil(innerWidth/SC),Math.ceil(innerHeight/SC),false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',rs);rs();
-{const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
-[[0,'#1a0b2e'],[.5,'#7a2a78'],[.78,'#ff7f6a'],[1,'#ffc46b']].forEach(a=>g.addColorStop(a[0],a[1]));x.fillStyle=g;x.fillRect(0,0,2,256);S.background=new THREE.CanvasTexture(c)}
-S.add(new THREE.AmbientLight(0xffb0c8,.8));
-const sun=new THREE.DirectionalLight(0xffd29a,.9);sun.position.set(-20,30,40);S.add(sun);
-const pl=new THREE.PointLight(0xff2aa0,0,45);S.add(pl),cl=new THREE.PointLight(0x40ff60,0,30);S.add(cl);
-const dc=document.createElement('canvas');dc.width=dc.height=32;
-{const x=dc.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.4,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)}
-const dot=new THREE.CanvasTexture(dc);
-const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o||{}));
-const B=(m,w,h,d,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
-const BM=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false},o||{}));
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),W=960,H=540,N=24;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=()=>Math.random()-.5;
+const px=[],py=[],ox=[],oy=[],PA=[],PT=[];
+let G={},started=false,Z=7.5,cx=0,cy=8,flash=0,T=0;
+const keys={},AR={W:'ArrowUp',A:'ArrowLeft',S:'ArrowDown',D:'ArrowRight'};
+const K=a=>(keys['Key'+a]||keys[AR[a]])?1:0;
+const SX=wx=>W/2+(wx-cx)*Z,SY=wy=>H/2-(wy-cy)*Z;
+const ANCH=[[1.7,5],[1.7,2],[-1.7,3],[-1.7,-.5],[1.7,-1.5],[-1.7,-3.5],[2.9,-4.2]];
+const spA=p=>{p.x=G.x+rnd()*60;p.y=G.y+rnd()*30-10;p.vx=p.vy=0};
+const spT=p=>{p.x=G.x+rnd()*60;p.y=-3-Math.random()*40;p.vx=p.vy=0};
 
-/* ---------- cloud deck ---------- */
-const layers=[[0,.5],[-12,.45],[-26,.6],[-42,1]].map(([y,o],l)=>{
- const g=new THREE.PlaneGeometry(420,260,38,24);g.rotateX(-Math.PI/2);const n=g.attributes.position.count;
- g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
- const bx=[],bz=[];for(let i=0;i<n;i++){bx.push(g.attributes.position.getX(i));bz.push(g.attributes.position.getZ(i))}
- const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:o<1,opacity:o,depthWrite:false}));
- m.position.set(0,y,-90);S.add(m);return{g,l,bx,bz}});
-let flash=0;
-function clouds(t){layers.forEach(L=>{const p=L.g.attributes.position,c=L.g.attributes.color,lf=(1+flash*1.4)*(1-L.l*.1);
- for(let i=0;i<p.count;i++){const x=L.bx[i],z=L.bz[i],n=Math.sin(x*.045+t*.25+L.l*1.7)+Math.sin(z*.06-t*.18+L.l)+1.3*Math.sin((x+z)*.03+t*.1);
- p.setY(i,n*1.3);const k=.5+.5*Math.sin(n*1.3+L.l);c.setXYZ(i,(.22+.78*k)*lf,(.9-.4*k)*lf,(.38+.2*k)*lf)}
- p.needsUpdate=c.needsUpdate=true})}
-
-/* ---------- ship ---------- */
-const ship=new THREE.Group();S.add(ship);
-const hullM=M(0xb9b4ae);
-const hull=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,8,8),hullM);hull.rotation.z=Math.PI/2;ship.add(hull);
-const nose=new THREE.Mesh(new THREE.ConeGeometry(1.7,2.2,8),M(0x8c8780));nose.rotation.z=-Math.PI/2;nose.position.x=5;ship.add(nose);
-for(let i=0;i<7;i++)B(M(0x6f6a64),1.2+Math.random(),.12,.9,-3.4+i*1.15,1.55-(i%3)*.5,1.05+(i%2)*.1,ship).rotation.z=(Math.random()-.5)*.3;
-B(M(0x233a82),3.2,3.2,.12,-2.4,3,0,ship);B(M(0x6f6a64),.2,2,.2,-2.4,1.8,0,ship);
-B(M(0x555a63),1.8,1,1.6,0,-2.1,0,ship);B(M(0xf0c020),1.9,.18,1.7,0,-1.75,0,ship);
-const plumes=[-2.6,2.3].map(x=>{const n=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,1,8),M(0x4a4650));n.position.set(x,-1.9,0);ship.add(n);
- const p=new THREE.Mesh(new THREE.ConeGeometry(.9,4,8),BM(0xff2a9a,{opacity:.7}));p.rotation.x=Math.PI;ship.add(p);
- const q=new THREE.Mesh(new THREE.ConeGeometry(.4,3,6),BM(0xffd0f0,{opacity:.8}));q.rotation.x=Math.PI;ship.add(q);return{x,p,q}});
-const canopy=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6),M(0x9be8ff,{transparent:true,opacity:.28,depthWrite:false}));canopy.position.set(3.2,.8,0);ship.add(canopy);
-const pod=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),M(0xffb86b,{transparent:true,opacity:.2,depthWrite:false}));pod.position.set(-4.7,.3,0);ship.add(pod);
-
-/* ---------- Grace & Rocky ---------- */
-function mkGrace(){const g=new THREE.Group(),w=M(0xf1efe8);
- B(w,.9,1.2,.6,0,0,0,g);B(M(0x8e9096),.7,1,.35,0,.05,-.45,g);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),w);h.position.y=.95;g.add(h);
- const v=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),M(0xd9a441,{emissive:0x6b4a10}));v.position.set(0,.97,.28);v.scale.z=.6;g.add(v);
- B(w,.3,.9,.35,-.6,.1,0,g);B(w,.3,.9,.35,.6,.1,0,g);B(w,.35,1,.4,-.22,-1,0,g);B(w,.35,1,.4,.22,-1,0,g);
- B(M(0xc0262d),.25,.18,.05,.3,.3,.32,g);B(M(0x3558c8),.25,.1,.05,.3,.45,.32,g);return g}
-function mkRocky(){const g=new THREE.Group(),m=M(0x7a6652),d=M(0x4e3f31);
- const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,0),m);c.scale.set(1.4,.85,1);g.add(c);
- for(let i=0;i<3;i++)B(d,.5,.35,.6,-.7+i*.7,.8,0,g);
- g.legs=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3,l=new THREE.Group();l.position.set(Math.cos(a)*1.3,-.4,Math.sin(a)*.9);
-  const s=new THREE.Mesh(new THREE.CylinderGeometry(.14,.24,1.6,5),d);s.position.y=-.7;l.add(s);l.base=-Math.cos(a)*.6;l.rotation.z=l.base;g.add(l);g.legs.push(l)}
- g.add(new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),BM(0xffb86b,{opacity:.12})));return g}
-const grace=mkGrace(),rocky=mkRocky();
-
-/* ---------- chain & canister ---------- */
-const links=[];for(let i=0;i<N-1;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.32,1,.32),new THREE.MeshBasicMaterial({color:0x8a90a0}));S.add(m);links.push(m)}
-const canM=M(0x2a8a40,{emissive:0x28ff60,emissiveIntensity:.2});
-const can=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,2.4,8),canM);S.add(can);
-
-/* ---------- particles ---------- */
-function pts(n,col,sz){const g=new THREE.BufferGeometry(),a=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(a,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({size:sz,color:col,map:dot,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));p.frustumCulled=false;S.add(p);return{a,v:new Float32Array(n*3),n}}
-const PA=pts(260,0xff3da8,1.5),PT=pts(240,0x6bff5a,1.2);
-const rnd=()=>Math.random()-.5;
-const spA=i=>{PA.a[i*3]=px[0]+rnd()*90;PA.a[i*3+1]=py[0]+rnd()*40-6;PA.a[i*3+2]=-25+Math.random()*40;PA.v.fill(0,i*3,i*3+3)};
-const spT=i=>{PT.a[i*3]=px[0]+rnd()*90;PT.a[i*3+1]=-2-Math.random()*38;PT.a[i*3+2]=-14+Math.random()*24;PT.v.fill(0,i*3,i*3+3)};
-
-/* ---------- state ---------- */
-const px=[],py=[],ox=[],oy=[],im=[];let G={};
-const keys={},AR={W:'ArrowUp',A:'ArrowLeft',S:'ArrowDown',D:'ArrowRight'},K=a=>(keys['Key'+a]||keys[AR[a]])?1:0;
-let started=false;
-const ANCH=[[-3,2],[0,2.1],[3,2],[-3.3,-1.3],[3.3,-1.3],[0,-3.2]];
 function reset(){
- G={ph:1,t:0,fill:0,heat:0,wh:0,thr:.7,L:10,jam:0,jamT:0,eva:0,n2:100,gx:3,gy:2,vx:0,vy:0,wp:0,over:0,whip:0,hit:0,anch:[0,0,0,0,0],near:0,Fd:0,gust:0,taut:0,hb:0,said:{}};
- for(let i=0;i<N;i++){px[i]=0;py[i]=27.4-i*.34;ox[i]=px[i];oy[i]=py[i];im[i]=i?1:.015}im[N-1]=.2;
- for(let i=0;i<PA.n;i++)spA(i);for(let i=0;i<PT.n;i++)spT(i);
- ship.add(grace);ship.add(rocky);grace.position.set(3.2,.75,0);grace.scale.setScalar(.38);grace.rotation.set(0,0,0);
- rocky.position.set(-4.7,.3,0);rocky.scale.setScalar(.5);rocky.rotation.set(0,0,0);
- $('big').style.display='none';$('r3').style.display='';$('r5').style.display=$('r6').style.display='none';
- if(started)seq([[400,'Grace','Okay. Hover steady, drop the canister, scoop Taumoeba. Easy.'],[4200,'Rocky','Good plan, Grace! Tether is long. Question: you are scared?']])}
-let cp=new THREE.Vector3(0,20,80),lt=new THREE.Vector3(0,10,0);
+ G={ph:1,t:0,x:0,y:30,vx:0,vy:0,thr:.55,L:10,heat:0,wh:0,fill:0,jam:0,jamT:0,eva:0,n2:100,gx:1.7,gy:4,gvx:0,gvy:0,wp:0,whip:0,hit:0,over:0,near:0,taut:0,Fd:0,evT:0,anch:[],resc:0,rescUsed:0,said:{},hb:0};
+ for(let i=0;i<N;i++){px[i]=1.3;py[i]=25.8-i*.4;ox[i]=px[i];oy[i]=py[i]}
+ PA.length=PT.length=0;for(let i=0;i<70;i++){const p={};spA(p);PA.push(p)}for(let i=0;i<80;i++){const p={};spT(p);PT.push(p)}
+ $('big').style.display='none';Z=7.5;cx=0;cy=8;
+ if(started)seq([[400,'Grace','Okay. Hold her steady, drop the chain, scoop the Taumoeba.'],[4200,'Rocky','Good plan, Grace! Chain is long. Question: you are scared?']])}
 
-/* ---------- subtitles ---------- */
+/* ---------- speech + audio ---------- */
 let sayT;
 function say(w,t,ms){const s=$('sub');s.innerHTML='<b class='+(w=='Rocky'?'r':'g')+'>'+w+':</b> '+t;s.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>s.style.opacity=0,ms||3800);w=='Rocky'?rockyVoice():blip()}
-function seq(a){a.forEach(([d,w,t])=>setTimeout(()=>{if(!G.over)say(w,t)},d))}
+function seq(a){a.forEach(([d,w,t])=>setTimeout(()=>{if(G.over!=2)say(w,t)},d))}
 function once(k,fn){if(!G.said[k]){G.said[k]=1;fn()}}
-
-/* ---------- audio ---------- */
 let AC,mst,DLY,rum,gro,pf,bg,pads=[],step=0;
 const CH=[[146.8,174.6,220],[116.5,146.8,174.6],[98,116.5,146.8],[110,138.6,164.8]];
 function tn(ty,f,t,d,v,wet,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -147,7 +72,7 @@ function blip(){if(AC)tn('square',300,AC.currentTime,.07,.025,0)}
 function beat(){if(!AC)return;const t=AC.currentTime;tn('sine',62,t,.2,.7,0,38);tn('sine',55,t+.17,.18,.5,0,34)}
 function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
  mst=AC.createGain();mst.gain.value=.7;mst.connect(AC.destination);
- DLY=AC.createDelay(1);DLY.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.45,lp=AC.createBiquadFilter();lp.frequency.value=1800;DLY.connect(lp);lp.connect(fb);fb.connect(DLY);lp.connect(mst);
+ DLY=AC.createDelay(1);DLY.delayTime.value=.42;const fb=AC.createGain(),lp=AC.createBiquadFilter();fb.gain.value=.45;lp.frequency.value=1800;DLY.connect(lp);lp.connect(fb);fb.connect(DLY);lp.connect(mst);
  pf=AC.createBiquadFilter();pf.frequency.value=700;const pg=AC.createGain();pg.gain.value=.07;pf.connect(pg);pg.connect(mst);pg.connect(DLY);
  pads=[0,1,2,3].map(i=>{const o=AC.createOscillator();o.type='sawtooth';o.detune.value=(i-1.5)*9;o.frequency.value=146.8;o.connect(pf);o.start();return o});
  const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.08;lg.gain.value=300;lf.connect(lg);lg.connect(pf.frequency);lf.start();
@@ -158,141 +83,181 @@ function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioCont
  gro=AC.createGain();gro.gain.value=0;const go=AC.createOscillator();go.type='sawtooth';go.frequency.value=60;f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=240;f.Q.value=6;go.connect(f);f.connect(gro);gro.connect(mst);go.start();
  bg=AC.createGain();bg.gain.value=0;f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1000;f.Q.value=.7;ns().connect(f);f.connect(bg);bg.connect(mst);
  setInterval(music,250)}
-function music(){if(!AC||!started)return;const t=AC.currentTime,ci=(step>>5)%4,ch=CH[ci],mood=clamp(G.heat/100+(G.ph>1?.4:0),0,1);
+function music(){if(!AC||!started||AC.state!='running')return;const t=AC.currentTime,ch=CH[(step>>5)%4],mood=clamp(G.heat/100+(G.ph>1?.4:0),0,1);
  if(step%32==0){[0,1,2].forEach(i=>pads[i].frequency.setTargetAtTime(ch[i],t,1.2));pads[3].frequency.setTargetAtTime(ch[0]/2,t,1.2)}
- const sc=[1,1.2,1.335,1.5,1.78,2,2.4],ix=[0,2,4,3,5,4,2,1][step%8];
- if(Math.random()<.8)tn('triangle',ch[0]*2*sc[ix],t,.5,.05+.05*mood,1);
+ const sc=[1,1.2,1.335,1.5,1.78,2,2.4];
+ if(Math.random()<.8)tn('triangle',ch[0]*2*sc[[0,2,4,3,5,4,2,1][step%8]],t,.5,.05+.05*mood,1);
  if(G.ph>1&&step%2==0)tn('square',ch[0]/2,t,.22,.05,0);
  if(step%16==8)tn('sine',ch[2]*4*sc[3],t,1.2,.03,1);step++}
 
-/* ---------- game events ---------- */
-function crisis(){G.ph=2;G.jam=1;flash=1;
- seq([[0,'Grace','Drag is spiking! The winch is jammed!'],[3600,'Rocky','Bad bad bad. Grace, press F. Go outside. I help.']])}
-function startEva(){G.eva=1;G.ph=3;G.ex=px[0];G.ey=py[0];const v=new THREE.Vector3();
- [grace,rocky].forEach(o=>{o.getWorldPosition(v);S.add(o);o.position.copy(v);o.rotation.set(0,0,0)});
- G.gx=grace.position.x-ship.position.x;G.gy=grace.position.y-ship.position.y;G.vx=G.vy=0;
- $('r3').style.display='none';$('r5').style.display=$('r6').style.display='';
- seq([[0,'Grace','Stepping out. Breathe, Ryland. Breathe.'],[3600,'Rocky','I am with you, friend Grace. Winch is under hull. Watch the whip.']])}
-function grab(){if(!G.eva||G.over)return;for(let i=0;i<6;i++){const a=ANCH[i];if(Math.hypot(G.gx-a[0],G.gy-a[1])<1.9){G.vx=G.vy=0;G.gx=a[0];G.gy=a[1];
- if(i<5&&!G.anch[i]){G.anch[i]=1;G.n2=Math.min(100,G.n2+22)}return}}}
-function end(win){G.over=win?1:2;const b=$('big');b.style.display='block';
- b.innerHTML=win?'<span style="color:#f0b52e">MISSION PASSED!</span><small>Sample secured. Respect +. Press R to play again.</small>':'<span style="color:#9a1c1c">BURNED UP</span><small>The hull gave out. Press R to retry.</small>';
- if(win){seq([[100,'Rocky','Amaze amaze amaze! Fist my bump!'],[3500,'Grace','Winch is free. Taumoeba is ours.']]);G.over=1}else{say('Rocky','Grace? Grace?',5000)}
- G.over=win?1:2}
+/* ---------- events ---------- */
+function crisis(){G.ph=2;G.jam=1;flash=1;seq([[0,'Grace','Drag is spiking! The winch is jammed!'],[3600,'Rocky','Bad bad bad. Grace, go outside. I help.']])}
+function startEva(){G.eva=1;G.ph=3;G.gx=1.7;G.gy=4;G.gvx=G.gvy=0;
+ seq([[0,'Grace','Stepping out. Breathe, Ryland. Just breathe.'],[3600,'Rocky','I am with you, friend Grace. Winch is under the hull. Watch the whip.']])}
+function grab(){if(!G.eva||G.over)return;for(let i=0;i<ANCH.length;i++){const a=ANCH[i];if(Math.hypot(G.gx-a[0],G.gy-a[1])<1.9){G.gvx=G.gvy=0;G.gx=a[0];G.gy=a[1];
+ if(i<6&&!G.anch[i]){G.anch[i]=1;G.n2=Math.min(100,G.n2+22)}return}}}
+function end(win){G.over=win?1:2;$('big').style.display='flex';
+ $('bh').innerHTML=win?'<span style="color:#6bff5a">SAMPLE SECURED</span>':'<span style="color:#ff4f6a">HULL LOST</span>';
+ $('bp').textContent=win?'Rocky: "Amaze amaze amaze!" Tap to play again.':'The Hail Mary burned up. Tap to retry.';
+ if(win)say('Rocky','Amaze amaze amaze! Fist my bump!',6000);else say('Rocky','Grace? Grace?',5000)}
 
 /* ---------- physics ---------- */
-function phys(dt){
- G.t++;const t=G.t/60,depth=Math.max(0,-py[N-1]),rl=G.L/(N-1);
- const dd=Math.hypot(px[N-1]-px[0],py[N-1]-py[0]),taut=clamp((dd/G.L-.9)*10,0,1);G.taut=taut;
- const Fd=depth*.05*(.3+G.fill*4)*taut+(G.ph>=2?7*taut:0);G.Fd=Fd;
- const gust=5*Math.max(0,Math.sin(t*.5)*Math.sin(t*1.3+1));G.gust=gust;
- const wind=3*Math.sin(t*.21)+1.5*Math.sin(t*.7);
- if(!G.eva){if(K('W'))G.thr=Math.min(1,G.thr+.5*dt);if(K('S'))G.thr=Math.max(0,G.thr-.5*dt)}
- for(let i=0;i<N;i++){let ax=0,ay=-9,d=.996;
-  if(i==0){if(!G.eva){ax=(K('D')-K('A'))*16+wind*.5;ay=-9+G.thr*18-gust-Fd}d=.985}
-  else if(py[i]<0){ax=wind*(1+(i==N-1)*2);d=.93}
-  const vx=(px[i]-ox[i])*d,vy=(py[i]-oy[i])*d;ox[i]=px[i];oy[i]=py[i];px[i]+=vx+ax*dt*dt;py[i]+=vy+ay*dt*dt}
- if(G.eva){G.evT=(G.evT||0)+dt;G.ey-=(1.1+.05*G.evT)*dt;px[0]=ox[0]=G.ex;py[0]=oy[0]=G.ey}
- for(let it=0;it<30;it++){for(let i=0;i<N-1;i++){const dx=px[i+1]-px[i],dy=py[i+1]-py[i],d=Math.hypot(dx,dy)||1e-4;
-  if(d>rl){const w=im[i]+im[i+1],c=(d-rl)/d/w;px[i]+=dx*c*im[i];py[i]+=dy*c*im[i];px[i+1]-=dx*c*im[i+1];py[i+1]-=dy*c*im[i+1]}}
-  if(G.eva){px[0]=G.ex;py[0]=G.ey}}
- if(py[0]>44){py[0]=44;oy[0]=44}px[0]=clamp(px[0],-70,70);
- const sy=py[0]+2.6;
- G.heat=clamp(G.heat+dt*((22-sy)*.9-3+(G.thr>.85&&!G.eva?4:0)+(G.eva?2.2:0)),0,100);
- if(!G.eva){
-  if(!G.jam){if(K('Q')){G.L=Math.min(62,G.L+7*dt);G.wh+=4*dt}else if(K('E')){G.L=Math.max(7,G.L-5*dt);G.wh+=dt*(12+Fd*3)}else G.wh-=14*dt}else G.wh-=8*dt;
-  G.wh=clamp(G.wh,0,100);
-  if(G.wh>=100&&!G.jam&&G.ph==1){G.jam=1;G.jamT=6;say('Grace','Winch overheated, letting it cool.',2500)}
-  if(G.jam&&G.ph==1){G.jamT-=dt;if(G.jamT<=0){G.jam=0;G.wh=20}}}
- if(depth>6&&Math.abs(px[N-1])<30&&G.ph==1){G.fill=Math.min(1,G.fill+dt*(.012+.0065*G.near));once('dip',()=>say('Grace','Taumoeba incoming. Come to mama.'))}
- else if(G.ph>=2)G.fill=Math.min(1,G.fill+dt*.01);
- if(G.fill>=.6&&G.ph==1)crisis();
- if(G.gust>3.5)once('gust'+(t/12|0),()=>say('Grace','Downdraft! Throttle up!',2200));
- if(G.eva){
+function phys(dt){const g=G;g.t+=dt;const t=g.t;
+ const wx=g.x+1.3,wy=g.y-4.2,depth=Math.max(0,-py[N-1]),rl=g.L/(N-1);
+ const dd=Math.hypot(px[N-1]-px[0],py[N-1]-py[0]),taut=clamp((dd/g.L-.92)*12,0,1);g.taut=taut;
+ const Fd=depth*.05*(.3+g.fill*4)*taut+(g.ph>=2?7*taut:0);g.Fd=Fd;
+ const gust=5*Math.max(0,Math.sin(t*.5)*Math.sin(t*1.3+1)),wind=3*Math.sin(t*.21)+1.5*Math.sin(t*.7);g.gust=gust;
+ if(!g.eva){if(K('W'))g.thr=Math.min(1,g.thr+.5*dt);if(K('S'))g.thr=Math.max(0,g.thr-.5*dt);
+  g.vx+=((K('D')-K('A'))*14+wind*.5+clamp(px[N-1]-px[0],-14,14)*.3*taut)*dt;
+  g.vy+=(g.thr*18-9-gust-Fd)*dt;g.vx*=.985;g.vy*=.985}
+ else{g.evT+=dt;g.vx*=.98;g.vy=-(1.1+.05*g.evT)}
+ g.x=clamp(g.x+g.vx*dt,-70,70);g.y=Math.min(46,g.y+g.vy*dt);
+ for(let i=1;i<N;i++){const inC=py[i]<0,d=inC?.93:.996,ax=inC?wind*(i==N-1?3:1):0,
+  vx=(px[i]-ox[i])*d,vy=(py[i]-oy[i])*d;ox[i]=px[i];oy[i]=py[i];px[i]+=vx+ax*dt*dt;py[i]+=vy-9*dt*dt}
+ for(let it=0;it<25;it++){px[0]=wx;py[0]=wy;for(let i=0;i<N-1;i++){const dx=px[i+1]-px[i],dy=py[i+1]-py[i],d=Math.hypot(dx,dy)||1e-4;
+  if(d>rl){const w0=i?1:0,w1=i+1==N-1?.6:1,c=(d-rl)/d/(w0+w1);px[i]+=dx*c*w0;py[i]+=dy*c*w0;px[i+1]-=dx*c*w1;py[i+1]-=dy*c*w1}}}
+ ox[0]=px[0]=wx;oy[0]=py[0]=wy;
+ const alt=g.y;
+ g.heat=clamp(g.heat+dt*((22-alt)*.9-3+(g.thr>.85&&!g.eva?4:0)+(g.eva?2.2:0)),0,100);
+ if(!g.eva){
+  if(!g.jam){if(K('Q')){g.L=Math.min(52,g.L+7*dt);g.wh+=4*dt}else if(K('E')){g.L=Math.max(7,g.L-5*dt);g.wh+=dt*(12+Fd*3)}else g.wh-=14*dt}else g.wh-=8*dt;
+  g.wh=clamp(g.wh,0,100);
+  if(g.wh>=100&&!g.jam&&g.ph==1){g.jam=1;g.jamT=6;say('Grace','Winch overheated. Letting it cool.',2500)}
+  if(g.jam&&g.ph==1){g.jamT-=dt;if(g.jamT<=0){g.jam=0;g.wh=20}}}
+ if(depth>6&&Math.abs(px[N-1])<30&&g.ph==1){g.fill=Math.min(1,g.fill+dt*(.012+.0065*g.near));once('dip',()=>say('Grace','Taumoeba incoming. Come to mama.'))}
+ else if(g.ph>=2)g.fill=Math.min(1,g.fill+dt*.01);
+ if(g.fill>=.6&&g.ph==1)crisis();
+ if(g.gust>3.5&&!g.eva)once('gust'+(t/12|0),()=>say('Grace','Downdraft! Throttle up!',2200));
+ if(g.eva){
   const ax=K('D')-K('A'),ay=K('W')-K('S');
-  if((ax||ay)&&G.n2>0){G.vx+=ax*7*dt;G.vy+=ay*7*dt;G.n2=Math.max(0,G.n2-7*dt)}
-  G.gx+=G.vx*dt;G.gy+=G.vy*dt;const r=Math.hypot(G.gx,G.gy);if(r>13){G.gx*=13/r;G.gy*=13/r;G.vx*=-.4;G.vy*=-.4}
-  G.whip+=2.2*dt;G.hit=Math.max(0,G.hit-dt);
-  const wx=Math.cos(G.whip)*3.2,wy=-2.6+Math.sin(G.whip)*3.2,hd=Math.hypot(G.gx-wx,G.gy-wy);
-  if(hd<1.2&&G.hit<=0){G.hit=1;const d=hd||1;G.vx=(G.gx-wx)/d*7;G.vy=(G.gy-wy)/d*7;G.n2=Math.max(0,G.n2-12);say('Grace','Ow! The chain whipped me!',2200)}
-  const near=Math.hypot(G.gx,G.gy+3.2)<2;
-  if(near&&K('E')){G.wp+=dt*.4;once('hold',()=>say('Rocky','Hold, Grace. Hold. I am pushing with my mind.',3000))}else G.wp=Math.max(0,G.wp-.3*dt);
-  if(G.wp>=1){G.jam=0;G.L=Math.max(7,G.L-10);end(true)}}
- if(G.heat>=100&&!G.over)end(false)}
+  if((ax||ay)&&g.n2>0){g.gvx+=ax*6*dt;g.gvy+=ay*6*dt;g.n2=Math.max(0,g.n2-7*dt)}
+  if(g.resc>0){g.resc-=dt;g.gx+=(1.7-g.gx)*dt*1.8;g.gy+=(0-g.gy)*dt*1.8;g.gvx=g.gvy=0;g.n2=Math.max(g.n2,35)}
+  else{g.gx+=g.gvx*dt;g.gy+=g.gvy*dt;const r=Math.hypot(g.gx,g.gy);
+   if(r>10&&!g.rescUsed){g.rescUsed=1;g.resc=3;say('Rocky','Grace is drifting! I pull with xenonite line!',3000)}
+   else if(r>13){g.gx*=13/r;g.gy*=13/r;g.gvx*=-.4;g.gvy*=-.4}}
+  g.whip+=2.2*dt;g.hit=Math.max(0,g.hit-dt);
+  const wx2=1.6+Math.cos(g.whip)*3,wy2=-4.2+Math.sin(g.whip)*3,hd=Math.hypot(g.gx-wx2,g.gy-wy2);
+  if(hd<1.2&&g.hit<=0){g.hit=1;const d=hd||1;g.gvx=(g.gx-wx2)/d*6;g.gvy=(g.gy-wy2)/d*6;g.n2=Math.max(0,g.n2-12);say('Grace','Ow! The chain whipped me!',2200)}
+  const near=Math.hypot(g.gx-2.9,g.gy+4.2)<2;
+  if(near&&K('E')){g.wp+=dt*.4;once('hold',()=>say('Rocky','Hold, Grace. Hold. Almost.',3000))}else g.wp=Math.max(0,g.wp-.3*dt);
+  if(g.wp>=1){g.jam=0;end(true)}
+  g.hb-=dt;if(g.hb<=0){beat();g.hb=60/(70+g.heat)}}
+ if(g.heat>=100&&!g.over)end(false)}
 
-/* ---------- radar ---------- */
-const rx=$('rad').getContext('2d');
-function radar(){rx.clearRect(0,0,92,92);rx.save();rx.beginPath();rx.arc(46,46,44,0,7);rx.clip();rx.fillStyle='#10301c';rx.fillRect(0,0,92,92);
- const s=.75,cy=46+py[0]*s;rx.fillStyle='#a4357a';rx.fillRect(0,cy,92,92);rx.strokeStyle='#7dff6a55';rx.beginPath();rx.moveTo(46,0);rx.lineTo(46,92);rx.moveTo(0,46);rx.lineTo(92,46);rx.stroke();
- const cx=46+(px[N-1]-px[0])*s,cy2=46+(py[0]-py[N-1])*s;rx.strokeStyle='#ff6fc8';rx.beginPath();rx.moveTo(46,46);rx.lineTo(cx,cy2);rx.stroke();
- rx.fillStyle='#6bff5a';rx.fillRect(cx-3,cy2-3,6,6);rx.fillStyle='#fff';rx.fillRect(43,43,6,6);rx.restore()}
+/* ---------- sprites ---------- */
+function rockySpr(x0,y0,s,t){x.save();x.translate(x0,y0);x.scale(s,s);
+ x.strokeStyle='#5a4a3a';x.lineWidth=.3;x.lineCap='round';x.lineJoin='round';
+ for(let i=0;i<5;i++){const bx=-1.1+i*.55,dx=(i-2)*.5+Math.sin(t*5+i*1.3)*.25;x.beginPath();x.moveTo(bx,.3);x.lineTo(bx+dx,1);x.lineTo(bx+dx*1.7,1.9);x.stroke()}
+ x.fillStyle='#7d6a56';x.beginPath();x.moveTo(-1.6,.4);x.quadraticCurveTo(-1.4,-1.2,0,-1.2);x.quadraticCurveTo(1.4,-1.2,1.6,.4);x.closePath();x.fill();
+ x.strokeStyle='#4e3f31';x.lineWidth=.12;x.beginPath();x.moveTo(-1,-.6);x.lineTo(-.3,-.1);x.lineTo(.5,-.7);x.lineTo(1.1,-.2);x.moveTo(-.3,-.1);x.lineTo(-.2,.35);x.stroke();x.restore()}
+function graceSpr(x0,y0,s,tilt){x.save();x.translate(x0,y0);x.scale(s,s);x.rotate(tilt);
+ x.strokeStyle='#f1efe8';x.lineWidth=.42;x.lineCap='round';
+ x.beginPath();x.moveTo(-.25,.5);x.lineTo(-.35,1.4);x.moveTo(.25,.5);x.lineTo(.35,1.4);x.moveTo(-.5,-.4);x.lineTo(-.9,.4);x.moveTo(.5,-.4);x.lineTo(.9,.4);x.stroke();
+ x.fillStyle='#8e9096';x.fillRect(-.9,-.55,.45,1.1);
+ x.fillStyle='#f1efe8';x.beginPath();x.roundRect(-.55,-.7,1.1,1.4,.35);x.fill();
+ x.beginPath();x.arc(0,-1.05,.55,0,7);x.fill();
+ x.fillStyle='#d9a441';x.beginPath();x.ellipse(.12,-1.05,.36,.3,0,0,7);x.fill();
+ x.fillStyle='#c0262d';x.fillRect(.15,-.4,.28,.2);x.fillStyle='#3558c8';x.fillRect(.15,-.55,.28,.15);x.restore()}
+function blipA(t){x.fillStyle='#4b5260';x.fillRect(-4.8,-2.8,3.8,.8);
+ x.fillStyle='#5d6572';x.beginPath();x.arc(-8,-2.4,3.6,0,7);x.fill();x.fillStyle='#7a8392';x.beginPath();x.arc(-8.6,-3.2,1.8,0,7);x.fill();
+ x.strokeStyle='#9aa3b0';x.lineWidth=.07;for(let i=0;i<6;i++){x.beginPath();x.moveTo(-8,-6);x.lineTo(-11.4+i*.6,-2.4+(i-3)*.9);x.stroke()}
+ x.fillStyle='#ffcf7a';x.beginPath();x.arc(-7.4,-2.2,1.35,0,7);x.fill();rockySpr(-7.4,-2.1,.5,t)}
 
-/* ---------- render ---------- */
-const wv=new THREE.Vector3();let tm=0;
-function render(dt){
- tm+=dt;const t=tm,sy=py[0]+2.6,thr=G.eva?.95:G.thr,depth=Math.max(0,-py[N-1]);
- if(Math.random()<.004)flash=1;flash*=.9;
- clouds(t);
- ship.position.set(px[0],sy,0);
- ship.rotation.z=G.eva?ship.rotation.z*.95:clamp(-(px[0]-ox[0])*.9,-.3,.3);
- hullM.emissive.setRGB(G.heat/100*.8,G.heat/100*.25,.05*G.heat/100);
- const fl=.85+Math.random()*.3;
- plumes.forEach(p=>{const s=(.2+thr*1.2)*fl;p.p.scale.set(1,s,1);p.p.position.set(p.x,-2.6-2*s,0);p.q.scale.set(1,s,1);p.q.position.set(p.x,-2.6-1.5*s,0)});
- pl.position.set(px[0],sy-4,6);pl.intensity=thr*1.6;
- canM.emissiveIntensity=.2+G.fill*1.2;can.position.set(px[N-1],py[N-1]-1.2,0);cl.position.set(px[N-1],py[N-1],5);cl.intensity=.5+G.fill*2+flash;
- for(let i=0;i<N-1;i++){const m=links[i],dx=px[i+1]-px[i],dy=py[i+1]-py[i],d=Math.hypot(dx,dy)||.01,my=(py[i]+py[i+1])/2;
-  m.position.set((px[i]+px[i+1])/2,my,0);m.scale.y=d;m.rotation.z=Math.atan2(dy,dx)-Math.PI/2;
-  const g=clamp(clamp(-my/18,0,1)*(.2+G.fill*1.3+(G.ph>1?.4:0)),0,1);m.material.color.setRGB(.55+.45*g,.58-.13*g,.65-.53*g)}
- /* particles: astrophage pulled to drive, taumoeba pulled to canister */
- G.near=0;const a=PA.a,v=PA.v;
- for(let i=0;i<PA.n;i++){const j=i*3,dx=px[0]-a[j],dy=sy-3-a[j+1],dz=-a[j+2],d=Math.hypot(dx,dy,dz)+.01;
-  if(d<30&&thr>.05){const f=thr*30/(d+3);v[j]+=dx/d*f*dt;v[j+1]+=dy/d*f*dt;v[j+2]+=dz/d*f*dt}else{v[j]+=Math.sin(t+i)*.3*dt;v[j+1]+=Math.cos(t*.7+i)*.3*dt}
-  v[j]*=.97;v[j+1]*=.97;v[j+2]*=.97;a[j]+=v[j]*dt*3;a[j+1]+=v[j+1]*dt*3;a[j+2]+=v[j+2]*dt*3;if(d<1.5)spA(i)}
- const b=PT.a,w=PT.v,cx=px[N-1],cy=py[N-1];
- for(let i=0;i<PT.n;i++){const j=i*3,dx=cx-b[j],dy=cy-b[j+1],dz=-b[j+2],d=Math.hypot(dx,dy,dz)+.01;
-  w[j]+=Math.sin(t*.8+b[j+2])*.5*dt;w[j+1]+=Math.cos(t*.6+b[j])*.4*dt;
-  if(d<8){const f=7/(d+1);w[j]+=dx/d*f*dt;w[j+1]+=dy/d*f*dt;w[j+2]+=dz/d*f*dt;G.near++}
-  w[j]*=.96;w[j+1]*=.96;w[j+2]*=.96;b[j]+=w[j]*dt*3;b[j+1]+=w[j+1]*dt*3;b[j+2]+=w[j+2]*dt*3;
-  if(d<1.2||Math.abs(b[j]-px[0])>55||b[j+1]>0)spT(i)}
- PA.a.length&&(S.children.forEach(c=>{if(c.isPoints)c.geometry.attributes.position.needsUpdate=true}));
- /* characters */
- if(G.eva){grace.position.set(px[0]+G.gx,sy+G.gy,2.4);grace.scale.setScalar(grace.scale.x+(1-grace.scale.x)*.1);grace.rotation.z=clamp(-G.vx*.05,-.5,.5);
-  wv.set(grace.position.x-3,grace.position.y+1.6+Math.sin(t*2)*.2,3);rocky.position.lerp(wv,.04);rocky.scale.setScalar(rocky.scale.x+(.9-rocky.scale.x)*.05)}
- rocky.legs.forEach((l,i)=>l.rotation.z=l.base+Math.sin(t*(G.eva?6:3)+i*1.3)*.3);
- if(!G.eva)grace.rotation.y=Math.sin(t*.6)*.4;
- /* camera */
- const tp=G.eva?new THREE.Vector3(px[0],sy+1,22):new THREE.Vector3(px[0]*.9,sy-5,80),tl=G.eva?new THREE.Vector3(px[0],sy,0):new THREE.Vector3(px[0],sy-17,0);
- cp.lerp(tp,.05);lt.lerp(tl,.05);const sh=(G.heat>70||G.ph==2)?(G.heat/100+(G.ph==2?.4:0))*.35:0;
- cam.position.set(cp.x+rnd()*sh,cp.y+rnd()*sh,cp.z);cam.lookAt(lt);
- R.render(S,cam);
- /* HUD */
- $('b1').style.width=G.heat+'%';$('b2').style.width=G.wh+'%';$('b3').style.width=G.thr*100+'%';$('b4').style.width=G.fill*100+'%';$('b5').style.width=G.n2+'%';$('b6').style.width=G.wp*100+'%';
- $('dep').textContent='TETHER '+(G.L*.161).toFixed(1)+' KM';
- $('fx').style.opacity=clamp((G.heat-40)/60,0,.9)*(.8+.2*Math.sin(t*10));
- $('g').style.filter=G.heat>75?'saturate(1.4) hue-rotate(-8deg)':'saturate(1.15) contrast(1.05)';
- let mis='Lower the canister into the cloud deck (Q) and scoop Taumoeba. Keep the hull cool: W/S throttle.';
- if(Math.abs(px[N-1])>=30&&depth>6)mis='Out of the sampling zone! Thrust back toward the centre.';
- else if(G.jam&&G.ph==1)mis='Winch overheated. Wait for it to cool.';
- else if(G.ph==2)mis='The winch is jammed. Press F to go EVA.';
- else if(G.ph==3)mis='Reach the winch under the hull. Hold E there. Space grabs an anchor and refills N2.';
- $('mis').textContent=mis;
- if(G.eva&&!G.over){G.hb-=dt;if(G.hb<=0){beat();G.hb=60/(70+G.heat)}}
- if(AC){const c=AC.currentTime;rum.gain.setTargetAtTime(thr*.35*(G.eva?.6:1),c,.1);gro.gain.setTargetAtTime(G.taut*(.04+G.fill*.2+(G.ph>1?.12:0)),c,.2);
-  pf.frequency.setTargetAtTime(500+clamp(G.heat/100+(G.ph>1?.4:0),0,1)*1500,c,.5);
-  bg.gain.setTargetAtTime(G.eva?.1*(.5+.5*Math.sin(t*1.8)):0,c,.1)}
-}
-/* ---------- loop ---------- */
+/* ---------- drawing ---------- */
+const CL=[[3,'#e9906f',1,.8,.15,.9],[0,'#57c76b',1,1.4,.2,1],[-5,'#e7b44d',.5,1.6,.3,1.3],[-14,'#46b86a',.55,1.8,.25,.8],[-24,'#e46aa6',.45,2,.35,1.1],[-34,'#1f6b4a',.8,2,.2,.7]];
+function cloud(L){x.globalAlpha=L[2];x.fillStyle=L[1];x.beginPath();x.moveTo(0,H);
+ for(let p=0;p<=W;p+=16){const wx=cx+(p-W/2)/Z;x.lineTo(p,SY(L[0]+Math.sin(wx*.08*L[5]+T*L[4])*L[3]+Math.sin(wx*.19+T*.4)*L[3]*.4))}
+ x.lineTo(W,H);x.fill();x.globalAlpha=1}
+function glow(X,Y,r,c){const gr=x.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(X-r,Y-r,2*r,2*r)}
+function drawShip(){const g=G,th=g.eva?.95:g.thr,h=g.heat/100;
+ x.save();x.translate(SX(g.x),SY(g.y));x.scale(Z,Z);
+ blipA(T);
+ x.globalCompositeOperation='lighter';
+ const pl=th*9*(.9+Math.random()*.2);
+ [[1.3,.9],[.6,.9]].forEach(([w,a],i)=>{const gr=x.createLinearGradient(0,6.2,0,6.2+pl);gr.addColorStop(0,i?'rgba(255,220,245,'+a+')':'rgba(255,50,160,'+a+')');gr.addColorStop(1,'rgba(255,50,160,0)');
+  x.fillStyle=gr;x.beginPath();x.moveTo(-w,6.2);x.lineTo(w,6.2);x.lineTo(0,6.2+pl);x.fill()});
+ x.globalCompositeOperation='source-over';
+ x.fillStyle='#b5b0a6';x.fillRect(1.1,-1,.9,5);x.fillRect(-2,-1,.9,5);
+ x.fillStyle='#d4d1ca';x.fillRect(-1.1,-3,2.2,8.2);x.strokeStyle='#9a978f';x.lineWidth=.1;
+ for(let i=0;i<5;i++){x.beginPath();x.moveTo(-1.1,-2+i*1.6);x.lineTo(1.1,-2+i*1.6);x.stroke()}
+ x.fillStyle='#ebe9e2';x.beginPath();x.moveTo(-1.1,-3);x.lineTo(-.6,-6);x.lineTo(.6,-6);x.lineTo(1.1,-3);x.fill();
+ x.fillStyle='#ffe9a0';x.beginPath();x.arc(0,-4.3,.42,0,7);x.fill();
+ x.strokeStyle='#8a8d96';x.lineWidth=.45;x.beginPath();x.ellipse(0,-2.4,3,.8,0,0,7);x.stroke();
+ const a=T*.8;x.fillStyle='#cfcdc6';[a,a+Math.PI].forEach(q=>{x.beginPath();x.arc(Math.cos(q)*3,-2.4+Math.sin(q)*.8,.35,0,7);x.fill()});
+ x.fillStyle='#4a4650';x.beginPath();x.moveTo(-.9,5.2);x.lineTo(.9,5.2);x.lineTo(1.4,6.2);x.lineTo(-1.4,6.2);x.fill();
+ x.fillStyle='#4f535c';x.fillRect(1.1,-4.6,1.2,1.2);x.fillStyle='#f0c020';x.fillRect(1.1,-3.6,1.2,.25);
+ x.fillStyle='rgba(255,70,30,'+(h*.55)+')';x.fillRect(-1.1,-3,2.2,8.2);
+ x.restore()}
+function drawChain(){const g=G;x.lineCap='round';x.lineJoin='round';
+ const gl=clamp(Math.max(0,-py[N-1])/22,0,1)*(.2+g.fill*1.3+(g.ph>1?.4:0)),a=clamp(gl,0,1);
+ x.beginPath();for(let i=0;i<N;i++)i?x.lineTo(SX(px[i]),SY(py[i])):x.moveTo(SX(px[i]),SY(py[i]));
+ x.strokeStyle='#aab0bc';x.lineWidth=3;x.stroke();
+ if(a>.02){x.globalCompositeOperation='lighter';x.strokeStyle='rgba(255,'+(110-60*a|0)+',30,'+a+')';x.lineWidth=2+6*a;x.stroke();x.globalCompositeOperation='source-over'}
+ const X=SX(px[N-1]),Y=SY(py[N-1]);glow(X,Y,40+40*g.fill,'rgba(107,255,90,'+(.25+.4*g.fill)+')');
+ x.fillStyle='#c9ced8';x.beginPath();x.roundRect(X-8,Y-2,16,30,5);x.fill();
+ x.fillStyle='rgb(40,'+(120+120*g.fill|0)+',70)';x.beginPath();x.roundRect(X-5.5,Y+4,11,22,3);x.fill()}
+function drawParticles(){x.globalCompositeOperation='lighter';
+ PA.forEach(p=>{x.fillStyle='rgba(255,61,154,.85)';x.beginPath();x.arc(SX(p.x),SY(p.y),Z*.22,0,7);x.fill()});
+ PT.forEach(p=>{x.fillStyle='rgba(107,255,90,.8)';x.beginPath();x.arc(SX(p.x),SY(p.y),Z*.26,0,7);x.fill()});
+ x.globalCompositeOperation='source-over'}
+function bar(i,l,v,c){const X=14,Y=14+i*20;x.fillStyle='#0007';x.fillRect(X,Y,150,14);x.fillStyle=c;x.fillRect(X+2,Y+2,146*clamp(v,0,1),10);
+ x.fillStyle='#fff';x.font='bold 10px system-ui';x.textBaseline='middle';x.fillText(l,X+6,Y+7)}
+function hud(){const g=G;bar(0,'HULL HEAT',g.heat/100,'#e0342a');bar(1,'WINCH HEAT',g.wh/100,'#f08a22');bar(2,'SAMPLE',g.fill,'#5dff5a');
+ g.eva?(bar(3,'N2',g.n2/100,'#4fc3ff'),bar(4,'RELEASE',g.wp,'#ffd24a')):bar(3,'THROTTLE',g.thr,'#ff3fb0');
+ x.fillStyle='#0007';x.fillRect(W-30,70,10,300);const m=y=>70+(45-y)/80*300;
+ x.fillStyle='#e9906f';x.fillRect(W-30,m(0),10,370-m(0));x.fillStyle='#fff';x.fillRect(W-34,m(g.y),18,3);x.fillStyle='#6bff5a';x.fillRect(W-34,m(clamp(py[N-1],-34,45)),18,3);
+ x.fillStyle='#fff';x.font='bold 11px system-ui';x.textAlign='right';x.fillText('TETHER '+(g.L*.192).toFixed(1)+' KM',W-14,56);x.textAlign='left'}
+function render(){const g=G;T+=1/60;flash=Math.max(0,flash-.02);if(Math.random()<.004)flash=1;
+ const tz=g.eva?15:7.5;Z+=(tz-Z)*.05;cx+=(g.x-cx)*.1;const ty=g.eva?g.y:g.y-22;cy+=(ty-cy)*.08;
+ const sh=(g.heat>70||g.ph==2)?(g.heat/100+(g.ph==2?.4:0))*3:0;
+ x.save();x.translate(rnd()*sh,rnd()*sh);
+ const sk=x.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#1a0b2e');sk.addColorStop(.55,'#6a2a78');sk.addColorStop(1,'#ff8a7a');x.fillStyle=sk;x.fillRect(-20,-20,W+40,H+40);
+ x.fillStyle='#ffffffaa';for(let i=0;i<50;i++){x.fillRect((i*197+cx*.5)%W,(i*83)%260,2,2)}
+ CL.slice(0,2).forEach(cloud);drawParticles();drawShip();drawChain();CL.slice(2).forEach(cloud);
+ if(flash>.02){x.globalCompositeOperation='lighter';glow(W*.3+Math.sin(T)*200,SY(-14),260,'rgba(255,150,220,'+flash*.6+')');x.globalCompositeOperation='source-over'}
+ if(g.eva){const X=SX(g.x+g.gx),Y=SY(g.y+g.gy);
+  if(g.resc>0){x.strokeStyle='#cfd6e2';x.lineWidth=1.5;x.beginPath();x.moveTo(SX(g.x-7.4),SY(g.y+2.2));x.lineTo(X,Y);x.stroke()}
+  x.strokeStyle='rgba(255,140,40,.9)';x.lineWidth=4;x.beginPath();x.arc(SX(g.x+1.6),SY(g.y-4.2),3*Z,g.whip-.9,g.whip);x.stroke();
+  ANCH.forEach((a,i)=>{x.fillStyle=i==6?'#ffd24a':g.anch[i]?'#556':'#6bff5a';x.beginPath();x.arc(SX(g.x+a[0]),SY(g.y+a[1]),Z*.28,0,7);x.fill()});
+  graceSpr(X,Y,Z*.9,clamp(-g.gvx*.06,-.5,.5))}
+ x.restore();hud();
+ if(g.heat>45){x.fillStyle='rgba(255,40,20,'+clamp((g.heat-45)/55,0,1)*.28*(.8+.2*Math.sin(T*10))+')';x.fillRect(0,0,W,H)}
+ /* labels */
+ $('b1').style.display=g.eva?'none':'flex';$('b2').textContent=g.eva?'HOLD':'IN';
+ const b3=$('b3');b3.style.setProperty('display',(g.ph>=2&&!g.over)?'flex':'none','important');b3.textContent=g.eva?'GRAB':'EVA';
+ let m='Lower the canister into the cloud deck (OUT) and scoop Taumoeba. Keep the hull cool with the throttle.';
+ if(Math.abs(px[N-1])>=30&&py[N-1]<-6)m='Out of the sampling zone. Thrust back toward the centre.';
+ else if(g.jam&&g.ph==1)m='Winch overheated. Wait for it to cool.';
+ else if(g.ph==2)m='The winch is jammed. Tap EVA to go outside.';
+ else if(g.ph==3)m='Reach the yellow anchor beside the winch and hold HOLD. Green anchors refill nitrogen.';
+ $('mis').textContent=m;
+ if(AC){const c=AC.currentTime,th=g.eva?.95:g.thr;rum.gain.setTargetAtTime(th*.35*(g.eva?.6:1),c,.1);gro.gain.setTargetAtTime(g.taut*(.04+g.fill*.2+(g.ph>1?.12:0)),c,.2);
+  pf.frequency.setTargetAtTime(500+clamp(g.heat/100+(g.ph>1?.4:0),0,1)*1500,c,.5);bg.gain.setTargetAtTime(g.eva?.1*(.5+.5*Math.sin(T*1.8)):0,c,.1)}}
+function particles(dt){const g=G,ex=g.x,ey=g.y-6,th=g.eva?.95:g.thr;
+ PA.forEach(p=>{const dx=ex-p.x,dy=ey-p.y,d=Math.hypot(dx,dy)+.01;
+  if(d<26&&th>.05){const f=th*30/(d+3);p.vx+=dx/d*f*dt;p.vy+=dy/d*f*dt}else{p.vx+=Math.sin(T+p.y)*.3*dt;p.vy+=Math.cos(T*.7+p.x)*.3*dt}
+  p.vx*=.97;p.vy*=.97;p.x+=p.vx*dt*3;p.y+=p.vy*dt*3;if(d<1.5||Math.abs(p.x-g.x)>45)spA(p)});
+ let n=0;const cxn=px[N-1],cyn=py[N-1];
+ PT.forEach(p=>{const dx=cxn-p.x,dy=cyn-p.y,d=Math.hypot(dx,dy)+.01;p.vx+=Math.sin(T*.8+p.y)*.5*dt;p.vy+=Math.cos(T*.6+p.x)*.4*dt;
+  if(d<8){const f=7/(d+1);p.vx+=dx/d*f*dt;p.vy+=dy/d*f*dt;n++}
+  p.vx*=.96;p.vy*=.96;p.x+=p.vx*dt*3;p.y+=p.vy*dt*3;if(d<1.2||Math.abs(p.x-g.x)>45||p.y>0)spT(p)});g.near=n}
+
+/* ---------- loop & input ---------- */
 let acc=0,last=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
  if(started&&!G.over){acc+=dt;while(acc>=1/60){phys(1/60);acc-=1/60}}
- render(dt);if(started)radar()}
-addEventListener('keydown',e=>{keys[e.code]=1;if(!started)return;
- if(e.code=='KeyF'&&G.ph==2&&!G.eva)startEva();
- if(e.code=='KeyR'){reset()}
- if(e.code=='KeyM'&&mst)mst.gain.value=mst.gain.value?0:.7;
- if(e.code=='Space')grab();
- if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
+ particles(dt);render()}
+function press(c){keys[c]=1;if(!started)return;if(c=='Space'||c=='KeyF'){if(G.eva)grab();else if(G.ph==2)startEva()}
+ if(c=='KeyR')reset();if(c=='KeyM'&&mst)mst.gain.value=mst.gain.value?0:.7}
+addEventListener('keydown',e=>{press(e.code);if(e.code=='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=0);
-$('intro').addEventListener('click',()=>{$('intro').style.display='none';['hud','rad','mis'].forEach(i=>$(i).style.display='block');audio();if(AC.state=='suspended')AC.resume();started=true;reset()});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k)});
+ ['pointerup','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))});
+addEventListener('contextmenu',e=>e.preventDefault());
+$('big').addEventListener('pointerdown',()=>reset());
+$('go').addEventListener('click',()=>{$('intro').style.display='none';audio();if(AC.state=='suspended')AC.resume();
+ try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}
+ started=true;reset()});
 reset();requestAnimationFrame(loop);
 </script></body></html>
